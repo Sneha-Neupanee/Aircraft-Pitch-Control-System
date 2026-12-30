@@ -20,26 +20,17 @@ class Aircraft:
         self.pitch_angle = 0.0  # radians
         self.pitch_rate = 0.0  # radians per second
 
-    def update(self, elevator_deflection, dt):
-        """
-        Advance the aircraft state by one time step.
-
-        elevator_deflection: radians
-        dt: time step in seconds
-        """
-
+    def update(self, elevator_deflection, dt, disturbance_moment=0.0):
         p = self.parameters
 
         # Pitch acceleration from elevator moment and damping
         pitch_acceleration = (
             p.elevator_effectiveness * elevator_deflection
+            + disturbance_moment
             - p.pitch_damping * self.pitch_rate
         ) / p.pitch_inertia
 
-        # Update pitch rate
         self.pitch_rate += pitch_acceleration * dt
-
-        # Update pitch angle
         self.pitch_angle += self.pitch_rate * dt
 
         return self.pitch_angle, self.pitch_rate
